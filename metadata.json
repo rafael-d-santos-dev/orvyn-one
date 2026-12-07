@@ -1,0 +1,6 @@
+{
+  "name": "ORVYN ONE — 3D Product Viewer",
+  "description": "Interactive procedural 3D product visualization of the ORVYN ONE sculptural wireless over-ear headphones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
