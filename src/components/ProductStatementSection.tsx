@@ -28,7 +28,7 @@ export const ProductStatementSection: React.FC = () => {
         {/* Closing Statement & Product Signature */}
         <div className="relative z-20 flex flex-col items-center text-center lg:max-w-[310px] xl:max-w-[360px] lg:items-start lg:text-left">
           <div className="orvyn-micro-label justify-center lg:justify-start">
-            <span className="font-display text-[var(--orvyn-red)] tabular-nums">06</span>
+            <span className="font-display text-[#E04A5B] tabular-nums">06</span>
             <span className="text-white/25" aria-hidden="true">
               /
             </span>

@@ -241,7 +241,7 @@ export const EngineeringDetailsSection: React.FC = () => {
         <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
           <div className="absolute left-4 top-4 sm:left-8 sm:top-8 lg:left-14 lg:top-14">
             <div className="orvyn-micro-label text-[11px] sm:text-xs">
-              <span className="font-display text-[var(--orvyn-red)] tabular-nums">04</span>
+              <span className="font-display text-[#E04A5B] tabular-nums">04</span>
               <span className="text-white/25" aria-hidden="true">
                 /
               </span>
@@ -284,7 +284,7 @@ export const EngineeringDetailsSection: React.FC = () => {
                       key={stop.index}
                       className="flex items-baseline gap-2 font-display text-[10px] tracking-[0.16em] text-[var(--orvyn-muted)] uppercase"
                     >
-                      <span className="text-[var(--orvyn-red)]/85 tabular-nums">{stop.index}</span>
+                      <span className="text-[#E04A5B] tabular-nums">{stop.index}</span>
                       <span className="truncate text-[var(--orvyn-silver)]/85">
                         {stop.title.split(' ').slice(-1)[0]}
                       </span>
@@ -305,7 +305,7 @@ export const EngineeringDetailsSection: React.FC = () => {
                 >
                   <div className="flex items-center justify-center gap-2.5 lg:justify-start">
                     <span className="h-px w-4 bg-[var(--orvyn-red)]/65" aria-hidden="true" />
-                    <span className="font-display text-[11px] font-medium tracking-[0.24em] text-[var(--orvyn-muted)] tabular-nums">
+                    <span className="font-display text-[11px] font-medium tracking-[0.24em] text-[#E04A5B] tabular-nums">
                       {stop.index}
                     </span>
                   </div>

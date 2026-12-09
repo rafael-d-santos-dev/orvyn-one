@@ -55,14 +55,27 @@ export const SiteFooter: React.FC = () => {
           </nav>
         </div>
 
-        {/* Concept Disclosure & Copyright */}
-        <div className="mt-9 flex flex-col gap-3 border-t border-white/[0.06] pt-6 text-xs leading-relaxed text-[var(--orvyn-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p>
+        {/* Concept Disclosure, Copyright & Author Signature */}
+        <div className="mt-9 flex flex-col gap-3 border-t border-white/[0.06] pt-6 text-xs leading-relaxed text-[var(--orvyn-muted)] sm:flex-row sm:items-start sm:justify-between">
+          <p className="max-w-[54ch]">
             Fictional product design concept created solely for interactive 3D and editorial portfolio demonstration.
           </p>
-          <p className="text-[var(--orvyn-silver)] sm:whitespace-nowrap">
-            © 2026 ORVYN Concept Study. All rights reserved.
-          </p>
+          <div className="flex flex-col items-start gap-0.5 sm:items-end sm:text-right sm:shrink-0">
+            <p className="text-[var(--orvyn-silver)] sm:whitespace-nowrap">
+              © 2026 ORVYN Concept Study. All rights reserved.
+            </p>
+            <p className="text-[var(--orvyn-muted)]">
+              Created by{' '}
+              <a
+                href="https://github.com/rafael-d-santos-dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center text-[var(--orvyn-silver)] underline-offset-4 transition-colors hover:text-[var(--orvyn-white)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--orvyn-red)]"
+              >
+                Rafael Douglas
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

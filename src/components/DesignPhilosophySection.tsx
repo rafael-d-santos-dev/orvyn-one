@@ -22,7 +22,7 @@ export const DesignPhilosophySection: React.FC = () => {
       id="the-object"
       data-scene="02"
       aria-labelledby="the-object-heading"
-      className="relative h-[210dvh] min-h-[1136px] w-full bg-[var(--orvyn-black)]"
+      className="relative h-[160dvh] min-h-[1136px] w-full bg-[var(--orvyn-black)]"
     >
       <div className="sticky top-0 h-[100dvh] min-h-[560px] w-full overflow-hidden">
         {/* Intimate Nocturnal Sculptural Spotlight (tighter falloff than Hero for quieter silhouette framing) */}
@@ -48,7 +48,7 @@ export const DesignPhilosophySection: React.FC = () => {
         {/* Restrained Secondary Editorial Anchor (non-blocking) */}
         <div className="pointer-events-none absolute left-5 right-5 top-7 z-20 sm:left-8 sm:right-auto sm:top-10 md:max-w-[270px] lg:left-14 lg:top-14">
           <div className="orvyn-micro-label text-[11px] sm:text-xs">
-            <span className="font-display text-[var(--orvyn-red)] tabular-nums">02</span>
+            <span className="font-display text-[#E04A5B] tabular-nums">02</span>
             <span className="text-white/25" aria-hidden="true">
               /
             </span>
@@ -78,7 +78,7 @@ export const DesignPhilosophySection: React.FC = () => {
         ) : isObjectInspecting ? (
           <p
             aria-live="polite"
-            className="pointer-events-none absolute bottom-7 left-5 z-20 font-display text-[10px] font-medium tracking-[0.2em] uppercase text-[var(--orvyn-red)] sm:left-8"
+            className="pointer-events-none absolute bottom-7 left-5 z-20 font-display text-[10px] font-medium tracking-[0.2em] uppercase text-[#E04A5B] sm:left-8"
           >
             3D Inspect · Drag &amp; Pinch
           </p>

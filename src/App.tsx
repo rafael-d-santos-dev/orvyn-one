@@ -43,7 +43,7 @@ function AwakeningSection() {
       {/* Scene 01 Campaign Typography Overlay (non-blocking over WebGL) */}
       <div className="pointer-events-none absolute left-5 right-5 top-7 z-20 sm:left-8 sm:right-auto sm:top-16 md:top-24 md:max-w-[300px] xl:max-w-[350px] lg:top-1/2 lg:-translate-y-1/2">
         <div className="orvyn-micro-label text-[11px] sm:text-xs">
-          <span className="font-display text-[var(--orvyn-red)] tabular-nums">01</span>
+          <span className="font-display text-[#E04A5B] tabular-nums">01</span>
           <span className="text-white/25" aria-hidden="true">
             /
           </span>

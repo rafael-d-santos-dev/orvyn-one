@@ -88,7 +88,7 @@ export const FrequencySection: React.FC = () => {
       {/* Restrained Top-Left Editorial Header & Live Finish Readout */}
       <div className="pointer-events-none absolute left-4 top-6 z-20 max-w-[196px] min-[380px]:max-w-[216px] sm:left-8 sm:top-10 sm:max-w-[280px] lg:left-14 lg:top-14">
         <div className="orvyn-micro-label gap-2! whitespace-nowrap text-[11px] tracking-[0.17em]! sm:gap-3! sm:text-xs sm:tracking-[0.22em]!">
-          <span className="font-display text-[var(--orvyn-red)] tabular-nums">05</span>
+          <span className="font-display text-[#E04A5B] tabular-nums">05</span>
           <span className="text-white/25" aria-hidden="true">
             /
           </span>
@@ -107,7 +107,7 @@ export const FrequencySection: React.FC = () => {
             {FINISH_NOTES[activeSpec.id]}
           </p>
           {isFrequencyInspecting && (
-            <p className="mt-1 font-display text-[10px] font-medium tracking-[0.18em] uppercase text-[var(--orvyn-red)]">
+            <p className="mt-1 font-display text-[10px] font-medium tracking-[0.18em] uppercase text-[#E04A5B]">
               3D Inspect · Drag &amp; Pinch
             </p>
           )}

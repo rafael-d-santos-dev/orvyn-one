@@ -34,7 +34,7 @@ export const SilenceSection: React.FC = () => {
       <div className="orvyn-container relative z-20">
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <div className="orvyn-micro-label justify-center">
-            <span className="font-display text-[var(--orvyn-red)] tabular-nums">03</span>
+            <span className="font-display text-[#E04A5B] tabular-nums">03</span>
             <span className="text-white/25" aria-hidden="true">
               /
             </span>
