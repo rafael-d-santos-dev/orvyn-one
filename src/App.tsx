@@ -3,53 +3,106 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowDown } from 'lucide-react';
-import { OrvynOneViewer } from './components/OrvynOneViewer';
+import {
+  OrvynStageFallback,
+  OrvynStageProvider,
+  useOrvynStage,
+} from './components/OrvynOneViewer';
 import { DesignPhilosophySection } from './components/DesignPhilosophySection';
+import { SilenceSection } from './components/SilenceSection';
 import { EngineeringDetailsSection } from './components/EngineeringDetailsSection';
+import { FrequencySection } from './components/FrequencySection';
 import { ProductStatementSection } from './components/ProductStatementSection';
 import { SiteFooter } from './components/SiteFooter';
 
-export default function App() {
-  return (
-    <div className="min-h-screen w-full overflow-x-clip bg-[#0b0c0e] text-[#f3f4f6]">
-      <main>
-        {/* Section 01: Frozen Approved 3D Hero */}
-        <div id="hero" className="relative h-[100dvh] min-h-[600px] w-full">
-          <OrvynOneViewer />
+function AwakeningSection() {
+  const { registerSlot } = useOrvynStage();
 
-          {/* External Hero Scroll Navigation Indicator (outside protected OrvynOneViewer) */}
-          <a
-            href="#design"
-            aria-label="Scroll to Design Philosophy"
-            title="Explore Design Philosophy"
-            className="group absolute bottom-[74px] right-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#13151a]/90 text-[#d1d5db] transition-colors duration-200 hover:border-[#e11d2a]/70 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e11d2a] sm:bottom-6 sm:right-8 sm:w-auto sm:gap-2 sm:px-4"
-          >
-            <span className="hidden font-display text-[11px] font-medium tracking-[0.2em] uppercase sm:inline">
-              Explore
-            </span>
-            <ArrowDown
-              className="h-4 w-4 text-[#e11d2a] motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-y-0.5"
-              aria-hidden="true"
-            />
-          </a>
+  return (
+    <section
+      id="awakening"
+      data-scene="01"
+      aria-labelledby="awakening-heading"
+      className="relative h-[100dvh] min-h-[600px] w-full overflow-hidden bg-[var(--orvyn-black)]"
+    >
+      {/* Subtle Architectural Studio Backlight (keyed behind Hero silhouette for crisp obsidian separation) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_68%_60%_at_50%_48%,rgba(44,52,66,0.44)_0%,rgba(16,20,27,0.72)_48%,#08090B_100%)] lg:bg-[radial-gradient(ellipse_60%_64%_at_61%_49%,rgba(44,52,66,0.46)_0%,rgba(16,20,27,0.7)_48%,#08090B_100%)]"
+      />
+
+      {/* Persistent WebGL Stage Window Slot (bounded on mobile so outer zones scroll natively) */}
+      <div
+        ref={(el) => registerSlot('awakening', el)}
+        data-stage-slot="awakening"
+        className="absolute inset-x-0 top-[20dvh] h-[56dvh] md:inset-0 md:h-full"
+      >
+        <OrvynStageFallback />
+      </div>
+
+      {/* Scene 01 Campaign Typography Overlay (non-blocking over WebGL) */}
+      <div className="pointer-events-none absolute left-5 right-5 top-7 z-20 sm:left-8 sm:right-auto sm:top-16 md:top-24 md:max-w-[300px] xl:max-w-[350px] lg:top-1/2 lg:-translate-y-1/2">
+        <div className="orvyn-micro-label text-[11px] sm:text-xs">
+          <span className="font-display text-[var(--orvyn-red)] tabular-nums">01</span>
+          <span className="text-white/25" aria-hidden="true">
+            /
+          </span>
+          <span>ORVYN ONE</span>
         </div>
 
-        {/* Section 02: Design Philosophy */}
-        <DesignPhilosophySection />
+        <h1
+          id="awakening-heading"
+          className="mt-1.5 font-display text-[clamp(1.375rem,5.4vw,3.15rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[var(--orvyn-white)] sm:mt-4"
+        >
+          SILENCE, ENGINEERED.
+        </h1>
 
-        {/* Section 03: Engineering Details */}
-        <EngineeringDetailsSection />
+        <p className="mt-1 font-display text-[11px] font-medium tracking-[0.18em] uppercase text-[var(--orvyn-silver)] sm:mt-3 sm:text-xs">
+          ENTER YOUR OWN FREQUENCY.
+        </p>
+      </div>
 
-        {/* Section 04: Architectural Slot Prepared for Future Dedicated Interactive 3D Section (No Second WebGL Context) */}
-        <div id="experience" data-stage-slot="interactive-3d" aria-hidden="true" />
+      {/* Quiet Editorial Scroll Cue (offset to left editorial axis on desktop for clean silhouette clearance) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 sm:bottom-7 lg:bottom-8 lg:left-8 lg:translate-x-0 lg:items-start"
+      >
+        <span className="font-display text-[10px] font-medium tracking-[0.26em] uppercase text-[var(--orvyn-muted)]">
+          Scroll
+        </span>
+        <span className="block h-5 w-px bg-gradient-to-b from-white/30 to-transparent lg:ml-0.5" />
+      </div>
+    </section>
+  );
+}
 
-        {/* Section 05: Product Statement */}
-        <ProductStatementSection />
-      </main>
+export default function App() {
+  return (
+    <OrvynStageProvider>
+      <div className="min-h-screen w-full overflow-x-clip bg-[var(--orvyn-black)] text-[var(--orvyn-white)]">
+        <main>
+          {/* Scene 01: The Awakening */}
+          <AwakeningSection />
 
-      {/* Section 06: Footer */}
-      <SiteFooter />
-    </div>
+          {/* Scene 02: The Object */}
+          <DesignPhilosophySection />
+
+          {/* Scene 03: The Silence */}
+          <SilenceSection />
+
+          {/* Scene 04: The Engineering */}
+          <EngineeringDetailsSection />
+
+          {/* Scene 05: Your Frequency */}
+          <FrequencySection />
+
+          {/* Scene 06: The Presence */}
+          <ProductStatementSection />
+        </main>
+
+        {/* Unified Campaign Footer */}
+        <SiteFooter />
+      </div>
+    </OrvynStageProvider>
   );
 }

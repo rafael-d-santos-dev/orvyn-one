@@ -144,7 +144,7 @@ function createLeatherMaps(anisotropy: number): {
   rCtx.fillStyle = '#bcbcbc';
   rCtx.fillRect(0, 0, size, size);
 
-  // Fine supple lambskin grain
+  // Fine supple lambskin grain (periodically wrapped across tile edges)
   for (let i = 0; i < 7500; i++) {
     const x = rand() * size;
     const y = rand() * size;
@@ -153,28 +153,47 @@ function createLeatherMaps(anisotropy: number): {
     const rot = rand() * Math.PI;
     const shade = 114 + Math.floor(rand() * 40);
     const alpha = 0.2 + rand() * 0.24;
-
-    bCtx.save();
-    bCtx.translate(x, y);
-    bCtx.rotate(rot);
-    bCtx.beginPath();
-    bCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-    bCtx.fillStyle = `rgba(${shade},${shade},${shade},${alpha})`;
-    bCtx.fill();
-    bCtx.restore();
-
     const rShade = 172 + Math.floor(rand() * 52);
-    rCtx.save();
-    rCtx.translate(x, y);
-    rCtx.rotate(rot);
-    rCtx.beginPath();
-    rCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-    rCtx.fillStyle = `rgba(${rShade},${rShade},${rShade},${alpha * 0.78})`;
-    rCtx.fill();
-    rCtx.restore();
+
+    const reach = Math.max(rx, ry) + 1.5;
+    const xOffsets = [0];
+    if (x < reach) xOffsets.push(size);
+    if (x > size - reach) xOffsets.push(-size);
+
+    const yOffsets = [0];
+    if (y < reach) yOffsets.push(size);
+    if (y > size - reach) yOffsets.push(-size);
+
+    const bumpFill = `rgba(${shade},${shade},${shade},${alpha})`;
+    const roughFill = `rgba(${rShade},${rShade},${rShade},${alpha * 0.78})`;
+
+    for (let xi = 0; xi < xOffsets.length; xi++) {
+      const wx = x + xOffsets[xi];
+      for (let yi = 0; yi < yOffsets.length; yi++) {
+        const wy = y + yOffsets[yi];
+
+        bCtx.save();
+        bCtx.translate(wx, wy);
+        bCtx.rotate(rot);
+        bCtx.beginPath();
+        bCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        bCtx.fillStyle = bumpFill;
+        bCtx.fill();
+        bCtx.restore();
+
+        rCtx.save();
+        rCtx.translate(wx, wy);
+        rCtx.rotate(rot);
+        rCtx.beginPath();
+        rCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        rCtx.fillStyle = roughFill;
+        rCtx.fill();
+        rCtx.restore();
+      }
+    }
   }
 
-  // Subtle natural leather micro-creases
+  // Subtle natural leather micro-creases (periodically wrapped across tile edges)
   bCtx.strokeStyle = 'rgba(52, 52, 52, 0.18)';
   bCtx.lineWidth = 0.7;
   for (let i = 0; i < 220; i++) {
@@ -182,15 +201,35 @@ function createLeatherMaps(anisotropy: number): {
     const y = rand() * size;
     const len = 8 + rand() * 20;
     const ang = rand() * Math.PI * 2;
-    bCtx.beginPath();
-    bCtx.moveTo(x, y);
-    bCtx.quadraticCurveTo(
-      x + Math.cos(ang + 0.25) * len * 0.5,
-      y + Math.sin(ang + 0.25) * len * 0.5,
-      x + Math.cos(ang) * len,
-      y + Math.sin(ang) * len
-    );
-    bCtx.stroke();
+    const cx = x + Math.cos(ang + 0.25) * len * 0.5;
+    const cy = y + Math.sin(ang + 0.25) * len * 0.5;
+    const ex = x + Math.cos(ang) * len;
+    const ey = y + Math.sin(ang) * len;
+
+    const pad = 2;
+    const minX = Math.min(x, cx, ex) - pad;
+    const maxX = Math.max(x, cx, ex) + pad;
+    const minY = Math.min(y, cy, ey) - pad;
+    const maxY = Math.max(y, cy, ey) + pad;
+
+    const xOffsets = [0];
+    if (minX < 0) xOffsets.push(size);
+    if (maxX > size) xOffsets.push(-size);
+
+    const yOffsets = [0];
+    if (minY < 0) yOffsets.push(size);
+    if (maxY > size) yOffsets.push(-size);
+
+    for (let xi = 0; xi < xOffsets.length; xi++) {
+      const ox = xOffsets[xi];
+      for (let yi = 0; yi < yOffsets.length; yi++) {
+        const oy = yOffsets[yi];
+        bCtx.beginPath();
+        bCtx.moveTo(x + ox, y + oy);
+        bCtx.quadraticCurveTo(cx + ox, cy + oy, ex + ox, ey + oy);
+        bCtx.stroke();
+      }
+    }
   }
 
   return {

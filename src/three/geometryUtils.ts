@@ -156,6 +156,29 @@ export function createSuperellipticalTubeGeometry(
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
+
+  // Synchronize vertex normals across the closed longitudinal seam (i = 0 and i = pathSegments)
+  // per profile vertex j so shading is continuous across theta = 0/2pi without averaging
+  // across sharp cross-sectional corners (j = 0 vs j = profileCount).
+  const normalAttr = geo.getAttribute('normal') as THREE.BufferAttribute;
+  const endRingOffset = pathSegments * cols;
+  for (let j = 0; j <= profileCount; j++) {
+    const idxStart = j;
+    const idxEnd = endRingOffset + j;
+    const nx = normalAttr.getX(idxStart) + normalAttr.getX(idxEnd);
+    const ny = normalAttr.getY(idxStart) + normalAttr.getY(idxEnd);
+    const nz = normalAttr.getZ(idxStart) + normalAttr.getZ(idxEnd);
+    const nLen = Math.hypot(nx, ny, nz);
+    if (nLen > 1e-8) {
+      const ux = nx / nLen;
+      const uy = ny / nLen;
+      const uz = nz / nLen;
+      normalAttr.setXYZ(idxStart, ux, uy, uz);
+      normalAttr.setXYZ(idxEnd, ux, uy, uz);
+    }
+  }
+  normalAttr.needsUpdate = true;
+
   return geo;
 }
 

@@ -127,6 +127,18 @@ export function createEarCup(
     true,
     false
   );
+  // Isotropic planar UVs in local (Z, Y) so radial depth gradient, driver rings, and hex weave map cleanly
+  const meshPosAttr = meshGeo.attributes.position;
+  const meshUvAttr = meshGeo.attributes.uv;
+  const meshUvSpan = EAR_CUP_RY * 1.3;
+  for (let i = 0; i < meshPosAttr.count; i++) {
+    const y = meshPosAttr.getY(i);
+    const z = meshPosAttr.getZ(i);
+    const u = THREE.MathUtils.clamp(0.5 + z / meshUvSpan, 0, 1);
+    const v = THREE.MathUtils.clamp(0.5 + y / meshUvSpan, 0, 1);
+    meshUvAttr.setXY(i, u, v);
+  }
+  meshUvAttr.needsUpdate = true;
   geometries.push(meshGeo);
 
   const acousticPlate = new THREE.Mesh(meshGeo, materials.acousticMesh);

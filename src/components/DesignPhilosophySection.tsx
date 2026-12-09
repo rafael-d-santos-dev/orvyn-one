@@ -1,96 +1,141 @@
 import React from 'react';
-
-const ARCHITECTURAL_PRINCIPLES = [
-  {
-    label: 'Monocoque Silhouette',
-    detail: 'Continuous headband curvature flowing uninterrupted into sculpted earcups.',
-  },
-  {
-    label: 'Material Contrast',
-    detail: 'Matte graphite surfaces balanced against directional brushed titanium.',
-  },
-  {
-    label: 'Restrained Signature',
-    detail: 'Recessed dark shadow channels paired with a calibrated crimson optical arc.',
-  },
-] as const;
+import { Orbit, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { OrvynStageFallback, useOrvynStage } from './OrvynOneViewer';
 
 export const DesignPhilosophySection: React.FC = () => {
+  const {
+    registerSlot,
+    activeSlot,
+    isAutoRotate,
+    isTouchDevice,
+    isInspecting,
+    prefersReducedMotion,
+    toggleAutoRotate,
+    toggleInspecting,
+    resetView,
+  } = useOrvynStage();
+
+  const isObjectInspecting = isTouchDevice && isInspecting && activeSlot === 'the-object';
+
   return (
     <section
-      id="design"
-      aria-labelledby="design-heading"
-      className="relative border-t border-white/[0.06] bg-[#0b0c0e] py-24 sm:py-32 lg:py-40"
+      id="the-object"
+      data-scene="02"
+      aria-labelledby="the-object-heading"
+      className="relative h-[210dvh] min-h-[1136px] w-full bg-[var(--orvyn-black)]"
     >
-      <div className="mx-auto max-w-[1280px] px-6 sm:px-10 lg:px-14">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-16">
-          {/* Editorial Narrative Column */}
-          <div className="lg:col-span-6">
-            <div className="flex items-center gap-3 text-xs font-medium tracking-[0.22em] text-[#9ca3af]">
-              <span className="font-display text-[#e11d2a] tabular-nums">02</span>
-              <span className="h-px w-6 bg-white/15" aria-hidden="true" />
-              <span className="uppercase">Design Philosophy</span>
-            </div>
+      <div className="sticky top-0 h-[100dvh] min-h-[560px] w-full overflow-hidden">
+        {/* Intimate Nocturnal Sculptural Spotlight (tighter falloff than Hero for quieter silhouette framing) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_48%_54%_at_50%_50%,rgba(30,33,40,0.34)_0%,rgba(11,13,17,0.88)_56%,#08090B_82%)]"
+        />
 
-            <h2
-              id="design-heading"
-              className="mt-6 font-display text-[clamp(2.25rem,4.3vw,4rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#f3f4f6] text-balance"
+        {/* Full-Scene 3D Product Stage (bounded vertically on mobile for native scroll) */}
+        <div
+          ref={(el) => registerSlot('the-object', el)}
+          data-stage-slot="the-object"
+          aria-label={
+            isObjectInspecting
+              ? '3D inspection active — drag to rotate, pinch to zoom'
+              : 'ORVYN ONE 3D object showcase'
+          }
+          className="absolute inset-x-0 top-[21dvh] h-[57dvh] md:inset-0 md:h-full"
+        >
+          <OrvynStageFallback />
+        </div>
+
+        {/* Restrained Secondary Editorial Anchor (non-blocking) */}
+        <div className="pointer-events-none absolute left-5 right-5 top-7 z-20 sm:left-8 sm:right-auto sm:top-10 md:max-w-[270px] lg:left-14 lg:top-14">
+          <div className="orvyn-micro-label text-[11px] sm:text-xs">
+            <span className="font-display text-[var(--orvyn-red)] tabular-nums">02</span>
+            <span className="text-white/25" aria-hidden="true">
+              /
+            </span>
+            <span>THE OBJECT</span>
+          </div>
+
+          <h2
+            id="the-object-heading"
+            className="mt-2 font-display text-xl font-medium leading-[1.15] tracking-[-0.01em] text-[var(--orvyn-white)] sm:text-2xl text-balance"
+          >
+            Sculpted with intent.
+          </h2>
+
+          <p className="mt-2 max-w-[32ch] text-xs leading-relaxed text-[var(--orvyn-muted)] sm:text-sm">
+            Continuous monocoque geometry balanced with brushed titanium hardware and restrained optical tension.
+          </p>
+        </div>
+
+        {/* Subtle Interaction Hint: Desktop drag hint OR Mobile active inspection cue */}
+        {!isTouchDevice ? (
+          <p
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-7 left-5 z-20 hidden font-display text-[10px] font-medium tracking-[0.22em] uppercase text-[var(--orvyn-muted)]/70 sm:block sm:left-8 lg:left-14 lg:bottom-8"
+          >
+            Drag to orbit
+          </p>
+        ) : isObjectInspecting ? (
+          <p
+            aria-live="polite"
+            className="pointer-events-none absolute bottom-7 left-5 z-20 font-display text-[10px] font-medium tracking-[0.2em] uppercase text-[var(--orvyn-red)] sm:left-8"
+          >
+            3D Inspect · Drag &amp; Pinch
+          </p>
+        ) : null}
+
+        {/* Discreet Icon-Only Viewer Controls */}
+        <div
+          role="group"
+          aria-label="3D viewer controls"
+          className="absolute bottom-5 right-5 z-20 flex items-center gap-2 sm:bottom-7 sm:right-8 lg:bottom-8 lg:right-14"
+        >
+          {isTouchDevice && (
+            <button
+              type="button"
+              onClick={toggleInspecting}
+              aria-pressed={isObjectInspecting}
+              aria-label={isObjectInspecting ? 'Exit 3D inspection mode' : 'Inspect 3D product'}
+              title={isObjectInspecting ? 'Exit 3D Inspection' : 'Inspect 3D Product'}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-xs transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--orvyn-red)] ${
+                isObjectInspecting
+                  ? 'border-[var(--orvyn-red)]/80 bg-[#171A20]/90 text-[var(--orvyn-white)]'
+                  : 'border-white/15 bg-[#0C0E12]/70 text-[var(--orvyn-silver)] hover:border-white/30 hover:text-[var(--orvyn-white)]'
+              }`}
             >
-              SCULPTED WITH INTENT.
-            </h2>
+              {isObjectInspecting ? (
+                <X className="h-4 w-4 text-[var(--orvyn-red)]" aria-hidden="true" />
+              ) : (
+                <Orbit className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
 
-            <p className="mt-6 max-w-[44ch] text-base leading-[1.7] text-[#a3aab6] sm:text-lg">
-              Every surface, transition and mechanical detail serves a purpose. ORVYN ONE brings
-              precision engineering into a distinctive sculptural form.
-            </p>
+          <button
+            type="button"
+            onClick={toggleAutoRotate}
+            disabled={prefersReducedMotion}
+            aria-pressed={isAutoRotate && !prefersReducedMotion}
+            aria-label={isAutoRotate && !prefersReducedMotion ? 'Pause auto-rotation' : 'Resume auto-rotation'}
+            title={isAutoRotate && !prefersReducedMotion ? 'Pause Auto-Rotate' : 'Resume Auto-Rotate'}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#0C0E12]/70 text-[var(--orvyn-silver)] backdrop-blur-xs transition-colors duration-200 hover:border-white/30 hover:text-[var(--orvyn-white)] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--orvyn-red)]"
+          >
+            {isAutoRotate && !prefersReducedMotion ? (
+              <Pause className="h-4 w-4 text-[var(--orvyn-red)]" aria-hidden="true" />
+            ) : (
+              <Play className="h-4 w-4 text-[var(--orvyn-silver)]" aria-hidden="true" />
+            )}
+          </button>
 
-            {/* Unboxed Editorial Architecture List */}
-            <dl className="mt-12 divide-y divide-white/[0.08] border-y border-white/[0.08]">
-              {ARCHITECTURAL_PRINCIPLES.map((item) => (
-                <div
-                  key={item.label}
-                  className="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-6"
-                >
-                  <dt className="font-display text-xs font-medium tracking-[0.14em] uppercase text-[#e5e7eb] sm:col-span-5">
-                    {item.label}
-                  </dt>
-                  <dd className="text-sm leading-relaxed text-[#9ca3af] sm:col-span-7">
-                    {item.detail}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Product-Focused Studio Frame */}
-          <div className="lg:col-span-6">
-            <figure className="overflow-hidden border border-white/[0.07] bg-[#0d0f13]">
-              <div className="relative aspect-[1000/1150] w-full bg-[#0b0c0e]">
-                <img
-                  src="/renders/design-silhouette.png"
-                  alt="ORVYN ONE sculptural three-quarter profile showing continuous headband arch, brushed titanium yokes, and matte graphite earcups"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-center"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0c0e]/45 via-transparent to-transparent"
-                />
-              </div>
-              <figcaption className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-white/[0.07] px-5 py-3.5 text-xs tracking-[0.12em] text-[#8d95a3]">
-                <span className="whitespace-nowrap">ORVYN ONE</span>
-                <span className="hidden text-[#6b7280] sm:inline" aria-hidden="true">
-                  ·
-                </span>
-                <span className="whitespace-nowrap">Sculptural Profile</span>
-                <span className="hidden text-[#6b7280] sm:inline" aria-hidden="true">
-                  ·
-                </span>
-                <span className="whitespace-nowrap">01 Graphite</span>
-              </figcaption>
-            </figure>
-          </div>
+          <button
+            type="button"
+            onClick={resetView}
+            aria-label="Reset 3D view"
+            title="Reset View"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#0C0E12]/70 text-[var(--orvyn-silver)] backdrop-blur-xs transition-colors duration-200 hover:border-white/30 hover:text-[var(--orvyn-white)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--orvyn-red)]"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>

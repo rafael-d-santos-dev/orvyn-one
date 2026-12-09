@@ -115,13 +115,13 @@ export function createOrvynMaterials(
 
   // Dark woven acoustic fabric over recessed driver baffle (preserved across finishes)
   const acousticMesh = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#171a21'),
+    color: new THREE.Color('#ffffff'),
     map: textures.acousticColor,
     bumpMap: textures.acousticBump,
-    bumpScale: 0.0042,
-    metalness: 0.06,
-    roughness: 0.9,
-    envMapIntensity: 0.5,
+    bumpScale: 0.0078,
+    metalness: 0.08,
+    roughness: 0.78,
+    envMapIntensity: 1.15,
   });
 
   // Restrained crimson illuminated optical blade (subdued flagship indicator)

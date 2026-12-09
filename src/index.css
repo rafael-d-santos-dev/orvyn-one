@@ -5,6 +5,40 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
+:root {
+  /* Core ORVYN Palette */
+  --orvyn-black: #08090B;
+  --orvyn-graphite: #171A20;
+  --orvyn-silver: #B9BEC7;
+  --orvyn-white: #F2F3F5;
+  --orvyn-muted: #8C929E;
+  --orvyn-red: #C51F32;
+
+  /* Supporting Surface & Structural Hairline Tokens */
+  --orvyn-surface-elevated: #0E1014;
+  --orvyn-surface-frame: #0C0E12;
+  --orvyn-border-hairline: rgba(255, 255, 255, 0.08);
+  --orvyn-border-subtle: rgba(185, 190, 199, 0.14);
+
+  /* Text Hierarchy */
+  --orvyn-text-primary: var(--orvyn-white);
+  --orvyn-text-secondary: var(--orvyn-silver);
+  --orvyn-text-muted: var(--orvyn-muted);
+
+  /* Architectural Layout & Spacing */
+  --orvyn-container-max: 1280px;
+  --orvyn-gutter-x: clamp(1.25rem, 4vw, 3.5rem);
+  --orvyn-section-y: clamp(4.25rem, 7.5vw, 7rem);
+
+  /* Responsive Typography Scale (safe down to 320px) */
+  --orvyn-text-hero: clamp(1.5rem, 6.2vw, 3.75rem);
+  --orvyn-text-display: clamp(1.875rem, 4.4vw, 4rem);
+  --orvyn-text-statement: clamp(2rem, 4.8vw, 4.35rem);
+  --orvyn-text-subheading: clamp(1.1875rem, 2.2vw, 1.5rem);
+  --orvyn-text-body: clamp(0.9375rem, 1.1vw, 1.0625rem);
+  --orvyn-text-micro: 0.75rem;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -17,8 +51,35 @@ body,
   margin: 0;
   padding: 0;
   overflow-x: clip;
-  background-color: #0b0c0e;
+  background-color: var(--orvyn-black);
+  color: var(--orvyn-text-primary);
   font-family: var(--font-sans);
+}
+
+.orvyn-container {
+  width: 100%;
+  max-width: var(--orvyn-container-max);
+  margin-inline: auto;
+  padding-inline: var(--orvyn-gutter-x);
+}
+
+.orvyn-scene-section {
+  position: relative;
+  border-top: 1px solid var(--orvyn-border-hairline);
+  background-color: var(--orvyn-black);
+  padding-block: var(--orvyn-section-y);
+}
+
+.orvyn-micro-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: var(--orvyn-text-micro);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--orvyn-muted);
 }
 
 @keyframes finishLabelEnter {
@@ -45,5 +106,3 @@ body,
     animation: none;
   }
 }
-
-
