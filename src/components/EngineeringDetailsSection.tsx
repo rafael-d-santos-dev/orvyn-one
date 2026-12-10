@@ -16,37 +16,37 @@ const ENGINEERING_STOPS: EngineeringStopCopy[] = [
     index: '04.1',
     title: 'TITANIUM YOKES',
     subtitle: 'Structural precision. Lightweight strength.',
-    inStart: 0.135,
-    inEnd: 0.175,
+    inStart: 0.108,
+    inEnd: 0.152,
     outStart: 0.255,
-    outEnd: 0.295,
+    outEnd: 0.298,
   },
   {
     index: '04.2',
     title: 'PRECISION HINGES',
     subtitle: 'Movement engineered with mechanical intent.',
-    inStart: 0.345,
-    inEnd: 0.385,
-    outStart: 0.465,
-    outEnd: 0.505,
+    inStart: 0.312,
+    inEnd: 0.356,
+    outStart: 0.460,
+    outEnd: 0.502,
   },
   {
     index: '04.3',
     title: 'ACOUSTIC ARCHITECTURE',
     subtitle: 'An engineered space for a more considered listening experience.',
-    inStart: 0.555,
-    inEnd: 0.595,
-    outStart: 0.675,
-    outEnd: 0.715,
+    inStart: 0.518,
+    inEnd: 0.562,
+    outStart: 0.665,
+    outEnd: 0.708,
   },
   {
     index: '04.4',
     title: 'ORVYN SIGNATURE',
     subtitle: 'Identity expressed through precision and restraint.',
-    inStart: 0.765,
-    inEnd: 0.805,
-    outStart: 0.875,
-    outEnd: 0.915,
+    inStart: 0.722,
+    inEnd: 0.766,
+    outStart: 0.870,
+    outEnd: 0.935,
   },
 ];
 
@@ -67,15 +67,15 @@ function evaluateStopVisibility(
 ): { opacity: number; offsetY: number } {
   if (reducedMotion) {
     const activeIdx =
-      progress < 0.10
+      progress < 0.095
         ? -1
-        : progress < 0.32
+        : progress < 0.305
           ? 0
-          : progress < 0.53
+          : progress < 0.510
             ? 1
-            : progress < 0.74
+            : progress < 0.715
               ? 2
-              : progress < 0.92
+              : progress < 0.935
                 ? 3
                 : -1;
     return { opacity: activeIdx === idx ? 1 : 0, offsetY: 0 };
@@ -100,15 +100,15 @@ function evaluateOverviewVisibility(
   reducedMotion: boolean
 ): { opacity: number; offsetY: number } {
   if (reducedMotion) {
-    return { opacity: progress < 0.10 ? 1 : 0, offsetY: 0 };
+    return { opacity: progress < 0.095 ? 1 : 0, offsetY: 0 };
   }
   if (progress <= 0.055) {
     return { opacity: 1, offsetY: 0 };
   }
-  if (progress >= 0.105) {
+  if (progress >= 0.098) {
     return { opacity: 0, offsetY: -10 };
   }
-  const tOut = smoothstep((progress - 0.055) / (0.105 - 0.055));
+  const tOut = smoothstep((progress - 0.055) / (0.098 - 0.055));
   return { opacity: 1 - tOut, offsetY: -tOut * 10 };
 }
 
@@ -159,7 +159,7 @@ export const EngineeringDetailsSection: React.FC = () => {
       id="engineering"
       data-scene="04"
       aria-labelledby="engineering-heading"
-      className="relative z-auto h-[440dvh] min-h-[2640px] bg-[var(--orvyn-black)] lg:h-[520vh] lg:min-h-[3400px]"
+      className="relative z-auto h-[360dvh] min-h-[2240px] bg-[var(--orvyn-black)] lg:h-[400vh] lg:min-h-[2700px]"
     >
       {/* Layer A (z-0): Sticky Studio Radial Backlight & 3D Stage Slot (strictly below WebGL z-5) */}
       <div className="sticky top-0 z-0 h-[100dvh] w-full overflow-hidden">
@@ -180,7 +180,7 @@ export const EngineeringDetailsSection: React.FC = () => {
         <div
           ref={overviewBackdropRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 [--ov-x:50%] [--ov-y:31%] lg:[--ov-x:59%] lg:[--ov-y:49%]"
+          className="pointer-events-none absolute inset-0 [--ov-x:50%] [--ov-y:31%] lg:[--ov-x:63%] lg:[--ov-y:49%] xl:[--ov-x:59%]"
           style={{
             opacity: 1,
             maskImage:
@@ -197,7 +197,7 @@ export const EngineeringDetailsSection: React.FC = () => {
             }}
           />
           <div className="absolute inset-x-0 top-[31dvh] h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent lg:top-[49%]" />
-          <div className="absolute inset-y-0 left-1/2 w-px bg-gradient-to-b from-transparent via-white/[0.055] to-transparent lg:left-[59%]" />
+          <div className="absolute inset-y-0 left-1/2 w-px bg-gradient-to-b from-transparent via-white/[0.055] to-transparent lg:left-[63%] xl:left-[59%]" />
         </div>
 
         <div
@@ -249,7 +249,7 @@ export const EngineeringDetailsSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="absolute inset-x-5 top-[58dvh] lg:inset-x-auto lg:left-14 lg:top-1/2 lg:w-full lg:max-w-[330px] lg:-translate-y-1/2 xl:max-w-[370px]">
+          <div className="absolute inset-x-5 top-[56dvh] sm:top-[58dvh] lg:inset-x-auto lg:left-10 lg:top-1/2 lg:w-full lg:max-w-[290px] lg:-translate-y-1/2 xl:left-14 xl:max-w-[370px]">
             <div className="relative min-h-[168px] text-center lg:min-h-[210px] lg:text-left">
               {/* 04.0 Overview Entry Heading */}
               <div
@@ -266,18 +266,18 @@ export const EngineeringDetailsSection: React.FC = () => {
 
                 <h2
                   id="engineering-heading"
-                  className="mt-3 font-display text-[clamp(1.55rem,3.4vw,2.65rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--orvyn-white)] text-balance"
+                  className="mt-2.5 font-display text-[clamp(1.42rem,3.4vw,2.65rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--orvyn-white)] text-balance sm:mt-3 sm:text-[clamp(1.55rem,3.4vw,2.65rem)]"
                 >
                   PRECISION IN EVERY DETAIL.
                 </h2>
 
-                <p className="mx-auto mt-3.5 max-w-[34ch] text-sm leading-[1.68] text-[var(--orvyn-silver)] lg:mx-0 sm:text-[15px]">
+                <p className="mx-auto mt-2.5 max-w-[34ch] text-[13.5px] leading-[1.58] text-[var(--orvyn-silver)] sm:mt-3.5 sm:text-[15px] sm:leading-[1.68] lg:mx-0">
                   Four mechanical studies across titanium, motion, acoustic volume, and signature restraint.
                 </p>
 
                 <ol
                   aria-label="Engineering study index"
-                  className="mx-auto mt-5 grid max-w-[290px] grid-cols-2 gap-x-5 gap-y-2 border-t border-white/[0.08] pt-4 text-left lg:mx-0 lg:max-w-[320px]"
+                  className="mx-auto mt-3.5 grid max-w-[290px] grid-cols-2 gap-x-5 gap-y-2 border-t border-white/[0.08] pt-3 text-left sm:mt-5 sm:pt-4 lg:mx-0 lg:max-w-[320px]"
                 >
                   {ENGINEERING_STOPS.map((stop) => (
                     <li

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useEffect, useRef } from 'react';
 import {
   OrvynStageFallback,
   OrvynStageProvider,
@@ -15,8 +16,44 @@ import { FrequencySection } from './components/FrequencySection';
 import { ProductStatementSection } from './components/ProductStatementSection';
 import { SiteFooter } from './components/SiteFooter';
 
+const HERO_SCROLL_HIDE_THRESHOLD_PX = 12;
+const HERO_SCROLL_SHOW_THRESHOLD_PX = 2;
+
 function AwakeningSection() {
-  const { registerSlot } = useOrvynStage();
+  const { registerSlot, prefersReducedMotion } = useOrvynStage();
+  const scrollCueRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = scrollCueRef.current;
+    if (!el) return;
+
+    let isHidden = window.scrollY > HERO_SCROLL_HIDE_THRESHOLD_PX;
+
+    const applyCueVisibility = (hidden: boolean, immediate = false) => {
+      el.style.transitionDuration = immediate || prefersReducedMotion ? '0ms' : '250ms';
+      el.style.opacity = hidden ? '0' : '1';
+      el.style.transform = hidden ? 'translate3d(0, -6px, 0)' : 'translate3d(0, 0, 0)';
+      el.style.visibility = hidden ? 'hidden' : 'visible';
+    };
+
+    applyCueVisibility(isHidden, true);
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      const nextHidden = isHidden
+        ? y > HERO_SCROLL_SHOW_THRESHOLD_PX
+        : y > HERO_SCROLL_HIDE_THRESHOLD_PX;
+      if (nextHidden !== isHidden) {
+        isHidden = nextHidden;
+        applyCueVisibility(isHidden);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [prefersReducedMotion]);
 
   return (
     <section
@@ -64,8 +101,9 @@ function AwakeningSection() {
 
       {/* Quiet Editorial Scroll Cue (offset to left editorial axis on desktop for clean silhouette clearance) */}
       <div
+        ref={scrollCueRef}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 sm:bottom-7 lg:bottom-8 lg:left-8 lg:translate-x-0 lg:items-start"
+        className="pointer-events-none absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 transition-[opacity,transform,visibility] duration-[250ms] ease-out motion-reduce:transition-none sm:bottom-7 lg:bottom-8 lg:left-8 lg:translate-x-0 lg:items-start"
       >
         <span className="font-display text-[10px] font-medium tracking-[0.26em] uppercase text-[var(--orvyn-muted)]">
           Scroll

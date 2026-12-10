@@ -118,15 +118,15 @@ interface EngineeringKeyframe {
 
 // Progress schedule matching editorial dwell plateaus in EngineeringDetailsSection
 const ENG_STOPS = {
-  overviewEnd: 0.05,
-  yokesArrive: 0.16,
-  yokesDepart: 0.27,
-  hingesArrive: 0.37,
-  hingesDepart: 0.48,
-  acousticArrive: 0.58,
-  acousticDepart: 0.69,
-  signatureArrive: 0.79,
-  signatureDepart: 0.89,
+  overviewEnd: 0.050,
+  yokesArrive: 0.145,
+  yokesDepart: 0.265,
+  hingesArrive: 0.350,
+  hingesDepart: 0.470,
+  acousticArrive: 0.555,
+  acousticDepart: 0.675,
+  signatureArrive: 0.760,
+  signatureDepart: 0.880,
 } as const;
 
 function applyScreenSpaceOffset(
@@ -148,18 +148,25 @@ function applyScreenSpaceOffset(
   };
 }
 
+interface EngineeringTransitionArc {
+  radiusBoost?: number;
+  targetYBoost?: number;
+}
+
 function lerpEngineeringKeyframes(
   a: EngineeringKeyframe,
   b: EngineeringKeyframe,
   t: number,
-  desktopOffsetScale: number
+  desktopOffsetScale: number,
+  arc?: EngineeringTransitionArc
 ): EngineeringPoseResult {
   const u = smoothstep(t);
+  const arcFactor = arc ? Math.sin(Math.PI * u) : 0;
   const azimuth = lerpAngle(a.azimuth, b.azimuth, u);
   const shift = lerp(a.screenRightShift, b.screenRightShift, u) * desktopOffsetScale;
   const shifted = applyScreenSpaceOffset(
     lerp(a.targetX, b.targetX, u),
-    lerp(a.targetY, b.targetY, u),
+    lerp(a.targetY, b.targetY, u) + (arc?.targetYBoost ?? 0) * arcFactor,
     lerp(a.targetZ, b.targetZ, u),
     azimuth,
     shift
@@ -168,7 +175,7 @@ function lerpEngineeringKeyframes(
     targetX: shifted.x,
     targetY: shifted.y,
     targetZ: shifted.z,
-    radius: lerp(a.radius, b.radius, u),
+    radius: lerp(a.radius, b.radius, u) + (arc?.radiusBoost ?? 0) * arcFactor,
     polar: lerp(a.polar, b.polar, u),
     azimuth,
   };
@@ -184,9 +191,10 @@ function evaluateEngineeringTimeline(
 ): EngineeringPoseResult {
   const aspect = viewportW / Math.max(1, viewportH);
   const baseY = aspect < 0.85 ? 0.02 : 0.04;
+  const isDesktopEng = viewportW >= 1024;
   // On desktop (>= 1024px), shift product rightward so left editorial column has clean breathing room
-  const desktopOffsetScale = viewportW >= 1200 ? 1.0 : viewportW >= 1024 ? 1.18 : 0.0;
-  const overviewShift = viewportW >= 1200 ? 0.24 : viewportW >= 1024 ? 0.34 : 0;
+  const desktopOffsetScale = viewportW >= 1200 ? 1.0 : isDesktopEng ? 1.26 : 0.0;
+  const overviewShift = viewportW >= 1200 ? 0.24 : isDesktopEng ? 0.44 : 0;
 
   const kfOverview: EngineeringKeyframe = {
     targetX: 0,
@@ -195,19 +203,19 @@ function evaluateEngineeringTimeline(
     radius: fittedRadius,
     polar: ENGINEERING_OVERVIEW_POLAR,
     azimuth: ENGINEERING_OVERVIEW_AZIMUTH,
-    screenRightShift: viewportW >= 1024 ? overviewShift / desktopOffsetScale : 0,
+    screenRightShift: isDesktopEng ? overviewShift / desktopOffsetScale : 0,
   };
 
   // Responsive macro distance scaling so 48dvh mobile/tablet viewports frame details without cropping
   const macroScale =
-    viewportW >= 1024 ? 1.0 : Math.min(1.78, Math.max(1.25, (fittedRadius / 4.17) * 0.82));
+    isDesktopEng ? 1.0 : Math.min(1.78, Math.max(1.25, (fittedRadius / 4.17) * 0.82));
 
   // 04.1 TITANIUM YOKES (TitaniumYoke_Right front-outer elevated 3/4)
   const kfYokes: EngineeringKeyframe = {
     targetX: 0.62,
-    targetY: -0.22,
+    targetY: isDesktopEng ? -0.22 : -0.18,
     targetZ: 0.12,
-    radius: 1.82 * macroScale,
+    radius: 1.82 * macroScale * (isDesktopEng ? 1.0 : 1.16),
     polar: 1.24,
     azimuth: 1.32,
     screenRightShift: 0.34,
@@ -224,13 +232,12 @@ function evaluateEngineeringTimeline(
     screenRightShift: 0.22,
   };
 
-  // 04.3 ACOUSTIC ARCHITECTURE (EarAssembly_Left inner cavity opened cleanly without opposite-cup intrusion)
-  const acousticMobileScale = viewportW >= 1024 ? 1.0 : Math.min(1.42, macroScale);
+  // 04.3 ACOUSTIC ARCHITECTURE (EarAssembly_Left inner cavity opened with full cushion & rim context)
   const kfAcoustic: EngineeringKeyframe = {
     targetX: -0.62,
-    targetY: -0.48,
+    targetY: isDesktopEng ? -0.48 : -0.42,
     targetZ: 0.0,
-    radius: 1.88 * acousticMobileScale,
+    radius: 1.88 * macroScale * (isDesktopEng ? 1.0 : 1.18),
     polar: 1.38,
     azimuth: 0.94,
     screenRightShift: 0.28,
@@ -239,9 +246,9 @@ function evaluateEngineeringTimeline(
   // 04.4 ORVYN SIGNATURE (Outer faceplate + lower-rear crimson arc)
   const kfSignature: EngineeringKeyframe = {
     targetX: 0.74,
-    targetY: -0.52,
+    targetY: isDesktopEng ? -0.52 : -0.46,
     targetZ: -0.06,
-    radius: 1.64 * macroScale,
+    radius: 1.64 * macroScale * (isDesktopEng ? 1.0 : 1.18),
     polar: 1.48,
     azimuth: 2.18,
     screenRightShift: 0.25,
@@ -260,16 +267,16 @@ function evaluateEngineeringTimeline(
 
   // For reduced-motion, snap cleanly to the nearest active plateau without sweep motion
   const p = reducedMotion
-    ? progress < 0.10
+    ? progress < 0.095
       ? 0.0
-      : progress < 0.32
-        ? 0.21
-        : progress < 0.53
-          ? 0.42
-          : progress < 0.74
-            ? 0.63
-            : progress < 0.92
-              ? 0.84
+      : progress < 0.305
+        ? 0.205
+        : progress < 0.510
+          ? 0.410
+          : progress < 0.715
+            ? 0.615
+            : progress < 0.935
+              ? 0.820
               : 1.0
     : clamp01(progress);
 
@@ -303,7 +310,11 @@ function evaluateEngineeringTimeline(
       kfHinges,
       kfAcoustic,
       (p - ENG_STOPS.hingesDepart) / (ENG_STOPS.acousticArrive - ENG_STOPS.hingesDepart),
-      desktopOffsetScale
+      desktopOffsetScale,
+      {
+        radiusBoost: isDesktopEng ? 1.05 : 1.70,
+        targetYBoost: isDesktopEng ? 0.24 : 0.36,
+      }
     );
   }
   if (p <= ENG_STOPS.acousticDepart) {
@@ -314,7 +325,11 @@ function evaluateEngineeringTimeline(
       kfAcoustic,
       kfSignature,
       (p - ENG_STOPS.acousticDepart) / (ENG_STOPS.signatureArrive - ENG_STOPS.acousticDepart),
-      desktopOffsetScale
+      desktopOffsetScale,
+      {
+        radiusBoost: isDesktopEng ? 1.15 : 1.85,
+        targetYBoost: isDesktopEng ? 0.14 : 0.20,
+      }
     );
   }
   if (p <= ENG_STOPS.signatureDepart) {
