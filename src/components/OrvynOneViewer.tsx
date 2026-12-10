@@ -1384,22 +1384,37 @@ export const OrvynStageProvider: React.FC<OrvynStageProviderProps> = ({ children
       if (visH <= 1) return null;
 
       const vc = vh / 2;
+      const getEntryCenter = (node: SlotMeasurement): number => {
+        if (corridor === 'act2' && node.id === 'presence') {
+          const presH = node.secRect.height;
+          const plateauTop = Math.max((vh - presH) / 2, Math.min(presH, vh) * 0.25);
+          return node.secRect.top + vc - plateauTop;
+        }
+        return node.secStartCenter;
+      };
+      const getExitCenter = (node: SlotMeasurement): number => {
+        if (corridor === 'act2' && node.id === 'presence') {
+          return getEntryCenter(node);
+        }
+        return node.secEndCenter;
+      };
+
       let idxA = 0;
       let idxB = 0;
       let segT = 0;
 
-      if (nodes.length === 1 || vc <= nodes[0].secStartCenter) {
+      if (nodes.length === 1 || vc <= getEntryCenter(nodes[0])) {
         idxA = 0;
         idxB = 0;
         segT = 0;
-      } else if (vc >= nodes[nodes.length - 1].secEndCenter) {
+      } else if (vc >= getExitCenter(nodes[nodes.length - 1])) {
         idxA = nodes.length - 1;
         idxB = nodes.length - 1;
         segT = 1;
       } else {
         let matchedHold = false;
         for (let i = 0; i < nodes.length; i++) {
-          if (vc >= nodes[i].secStartCenter && vc <= nodes[i].secEndCenter) {
+          if (vc >= getEntryCenter(nodes[i]) && vc <= getExitCenter(nodes[i])) {
             idxA = i;
             idxB = i;
             segT = 0;
@@ -1409,11 +1424,13 @@ export const OrvynStageProvider: React.FC<OrvynStageProviderProps> = ({ children
         }
         if (!matchedHold) {
           for (let i = 0; i < nodes.length - 1; i++) {
-            if (vc >= nodes[i].secEndCenter && vc <= nodes[i + 1].secStartCenter) {
+            const exitA = getExitCenter(nodes[i]);
+            const entryB = getEntryCenter(nodes[i + 1]);
+            if (vc >= exitA && vc <= entryB) {
               idxA = i;
               idxB = i + 1;
-              const span = Math.max(1, nodes[i + 1].secStartCenter - nodes[i].secEndCenter);
-              segT = clamp01((vc - nodes[i].secEndCenter) / span);
+              const span = Math.max(1, entryB - exitA);
+              segT = clamp01((vc - exitA) / span);
               break;
             }
           }
