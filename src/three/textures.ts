@@ -126,25 +126,38 @@ function createLeatherMaps(anisotropy: number): {
   roughness: THREE.CanvasTexture;
 } {
   const size = 512;
+  const mask = size - 1;
+
   const bumpCanvas = document.createElement('canvas');
   bumpCanvas.width = size;
   bumpCanvas.height = size;
   const bCtx = bumpCanvas.getContext('2d')!;
+  const bumpImage = bCtx.createImageData(size, size);
+  const bData = bumpImage.data;
 
   const roughCanvas = document.createElement('canvas');
   roughCanvas.width = size;
   roughCanvas.height = size;
   const rCtx = roughCanvas.getContext('2d')!;
+  const roughImage = rCtx.createImageData(size, size);
+  const rData = roughImage.data;
+
+  // Base fill: bump #7b7b7b (123), roughness #bcbcbc (188)
+  for (let i = 0; i < bData.length; i += 4) {
+    bData[i] = 123;
+    bData[i + 1] = 123;
+    bData[i + 2] = 123;
+    bData[i + 3] = 255;
+
+    rData[i] = 188;
+    rData[i + 1] = 188;
+    rData[i + 2] = 188;
+    rData[i + 3] = 255;
+  }
 
   const rand = seededNoise(9917);
 
-  bCtx.fillStyle = '#7b7b7b';
-  bCtx.fillRect(0, 0, size, size);
-
-  rCtx.fillStyle = '#bcbcbc';
-  rCtx.fillRect(0, 0, size, size);
-
-  // Fine supple lambskin grain (periodically wrapped across tile edges)
+  // Fine supple lambskin grain (periodically wrapped across tile edges via bitmask)
   for (let i = 0; i < 7500; i++) {
     const x = rand() * size;
     const y = rand() * size;
@@ -154,44 +167,62 @@ function createLeatherMaps(anisotropy: number): {
     const shade = 114 + Math.floor(rand() * 40);
     const alpha = 0.2 + rand() * 0.24;
     const rShade = 172 + Math.floor(rand() * 52);
+    const rAlpha = alpha * 0.78;
 
-    const reach = Math.max(rx, ry) + 1.5;
-    const xOffsets = [0];
-    if (x < reach) xOffsets.push(size);
-    if (x > size - reach) xOffsets.push(-size);
+    const cos = Math.cos(rot);
+    const sin = Math.sin(rot);
+    const invRx2 = 1 / (rx * rx);
+    const invRy2 = 1 / (ry * ry);
+    const halfW = Math.sqrt(rx * rx * cos * cos + ry * ry * sin * sin) + 0.6;
+    const halfH = Math.sqrt(rx * rx * sin * sin + ry * ry * cos * cos) + 0.6;
 
-    const yOffsets = [0];
-    if (y < reach) yOffsets.push(size);
-    if (y > size - reach) yOffsets.push(-size);
+    const x0 = Math.floor(x - halfW);
+    const x1 = Math.floor(x + halfW);
+    const y0 = Math.floor(y - halfH);
+    const y1 = Math.floor(y + halfH);
 
-    const bumpFill = `rgba(${shade},${shade},${shade},${alpha})`;
-    const roughFill = `rgba(${rShade},${rShade},${rShade},${alpha * 0.78})`;
+    for (let py = y0; py <= y1; py++) {
+      const dy = py + 0.5 - y;
+      const rowOffset = (py & mask) << 9;
+      const dx0 = x0 + 0.5 - x;
+      let u = dx0 * cos + dy * sin;
+      let v = -dx0 * sin + dy * cos;
 
-    for (let xi = 0; xi < xOffsets.length; xi++) {
-      const wx = x + xOffsets[xi];
-      for (let yi = 0; yi < yOffsets.length; yi++) {
-        const wy = y + yOffsets[yi];
+      for (let px = x0; px <= x1; px++, u += cos, v -= sin) {
+        const d2 = u * u * invRx2 + v * v * invRy2;
+        if (d2 >= 1.9) continue;
 
-        bCtx.save();
-        bCtx.translate(wx, wy);
-        bCtx.rotate(rot);
-        bCtx.beginPath();
-        bCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-        bCtx.fillStyle = bumpFill;
-        bCtx.fill();
-        bCtx.restore();
+        let coverage: number;
+        if (d2 === 0) {
+          coverage = Math.min(1, Math.min(rx, ry) + 0.5);
+        } else {
+          const d = Math.sqrt(d2);
+          const gx = u * invRx2;
+          const gy = v * invRy2;
+          const gradF = Math.sqrt(gx * gx + gy * gy);
+          const sdf = gradF > 1e-6 ? ((d - 1.0) * d) / gradF : d - 1.0;
+          if (sdf >= 0.5) continue;
+          coverage = sdf <= -0.5 ? 1.0 : 0.5 - sdf;
+        }
 
-        rCtx.save();
-        rCtx.translate(wx, wy);
-        rCtx.rotate(rot);
-        rCtx.beginPath();
-        rCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-        rCtx.fillStyle = roughFill;
-        rCtx.fill();
-        rCtx.restore();
+        const p = (rowOffset + (px & mask)) << 2;
+        const aB = alpha * coverage;
+        const bv = (bData[p] * (1 - aB) + shade * aB + 0.5) | 0;
+        bData[p] = bv;
+        bData[p + 1] = bv;
+        bData[p + 2] = bv;
+
+        const aR = rAlpha * coverage;
+        const rv = (rData[p] * (1 - aR) + rShade * aR + 0.5) | 0;
+        rData[p] = rv;
+        rData[p + 1] = rv;
+        rData[p + 2] = rv;
       }
     }
   }
+
+  bCtx.putImageData(bumpImage, 0, 0);
+  rCtx.putImageData(roughImage, 0, 0);
 
   // Subtle natural leather micro-creases (periodically wrapped across tile edges)
   bCtx.strokeStyle = 'rgba(52, 52, 52, 0.18)';
